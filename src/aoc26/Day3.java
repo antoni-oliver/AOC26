@@ -64,24 +64,36 @@ public class Day3 {
         
         final int TOTAL_CASELLES = FILES * COLUMNES;
         
+        total = 0;
         for (int i = 0; i < TOTAL_CASELLES; i++) {
             int f1 = i / FILES;
             int c1 = i % FILES;
             if (map[f1][c1]) {
-                System.out.printf("(%d,%d)\n", f1, c1);
+                // System.out.printf("(%d,%d)\n", f1, c1);
 
                 for (int j = i + 1; j < TOTAL_CASELLES; j++) {
                     int f2 = j / FILES;
                     int c2 = j % FILES;
+                    // per no comptar duplicats
+                    if (c2 <= c1) continue;
                     if (map[f2][c2]) {
                         int df = f2 - f1;
                         int dc = c2 - c1;
-                        
-                        // p3 
+                        // p3: f2 + dc, c2 - df
+                        // p4: f1 + dc, c1 - df
+                        int f3 = f2 + dc; int c3 = c2 - df;
+                        if (f3 < FILES && c3 >= 0 && map[f3][c3]) {
+                            int f4 = f1 + dc; int c4 = c1 - df;
+                            if (f4 < FILES && c4 >= 0 && map[f4][c4]) {
+                                total++;
+                            }
+                        }
                     }
                 }
             }
         }
+        System.out.println("Total part 2: " + total);
+
     }
     
 }
