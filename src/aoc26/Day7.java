@@ -4,7 +4,9 @@
  */
 package aoc26;
 
+import java.awt.Point;
 import java.io.*;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.regex.Matcher;
@@ -15,7 +17,7 @@ import java.util.regex.Pattern;
  * @author Antoni
  */
 public class Day7 {
-
+    
     /**
      * @param args the command line arguments
      */
@@ -35,20 +37,31 @@ public class Day7 {
         
         LinkedList<String> prologList = new LinkedList<>();
         
+        
+        enum Op {
+            AT, FROM, BETWEEN
+        }
+        record Hint(String v1, Op op, String v2, String v3, int x, int y) {};
+        LinkedList<Hint> hints = new LinkedList<>();
+        
+        
         while (line != null) {
             String fact = "";
             Matcher m;
             m = REGEX_AT.matcher(line);
             if (m.matches()) {
                 fact = String.format("  %1$sx #= %2$s, %1$sy #= %3$s", m.group("var1"), m.group("x"), m.group("y"));
+                hints.add(new Hint(m.group("var1"), Op.AT, null, null, Integer.parseInt(m.group("x")), Integer.parseInt(m.group("y"))));
             } else {
                 m = REGEX_FROM.matcher(line);
                 if (m.matches()) {
                     fact = String.format("  %1$sx #= %2$sx + %3$s%4$s, %1$sy #= %2$sy + %5$s%6$s", m.group("var1"), m.group("var2"), m.group("dxs").equals("+") ? "" : "-", m.group("dx"), m.group("dys").equals("+") ? "" : "-", m.group("dy"));
+                    hints.add(new Hint(m.group("var1"), Op.FROM, m.group("var2"), null, Integer.parseInt(m.group("dxs") + m.group("dx")), Integer.parseInt(m.group("dys") + m.group("dy"))));
                 } else {
                     m = REGEX_BETWEEN.matcher(line);
                     if (m.matches()) {
                         fact = String.format("  %1$sx #= %2$sx - (%2$sx - %3$sx) // 2, %1$sy #= %2$sy - (%2$sy - %3$sy) // 2", m.group("var1"), m.group("var2"), m.group("var3"));
+                        hints.add(new Hint(m.group("var1"), Op.BETWEEN, m.group("var2"), m.group("var3"), 0, 0));
                     } else {
                         System.err.println("Line " + line + " does not match??");
                     }
@@ -76,6 +89,14 @@ public class Day7 {
         
         br.close();
         fr.close();
+        
+        HashMap<String,Point> vars = new HashMap<>();
+        LinkedList<String> path = new LinkedList<String>();
+        while (!hints.isEmpty()) {
+            Hint h = hints.poll();
+            
+        }
+        
     }
     
 }
